@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cierre del Día — iPhone Land</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: #2a2a3a;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --danger: #ff5f6d;
+    --warn: #f7971e;
+    --text: #e8e8f0;
+    --text2: #8888aa;
+    --text3: #55556a;
+    --efectivo: #00d4aa;
+    --transferencia: #6c63ff;
+    --tarjeta: #f7971e;
+    --partepago: #ff5f6d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* LOGIN */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 60% 40%, #1a1535 0%, #0a0a0f 70%);
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+  }
+
+  .login-logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .login-logo .brand {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .login-logo h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .login-logo .sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+  }
+
+  .form-group select option { background: var(--surface2); }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .error-msg {
+    background: rgba(255,95,109,0.12);
+    border: 1px solid rgba(255,95,109,0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--danger);
+    margin-top: 14px;
+    display: none;
+  }
+
+  /* DASHBOARD */
+  #dashboard { display: none; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+
+  .topbar-brand {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .sucursal-badge {
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .date-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  .btn-refresh {
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    padding: 6px 16px;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: opacity 0.2s;
+  }
+
+  .btn-refresh:hover { opacity: 0.85; }
+
+  .btn-print {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 16px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-print:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .main {
+    padding: 32px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* DATE SELECTOR */
+  .date-selector {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .date-selector label {
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 500;
+  }
+
+  .date-selector input[type="date"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .date-selector input[type="date"]:focus { border-color: var(--accent); }
+
+  .btn-load {
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 20px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* LOADING */
+  .loading {
+    text-align: center;
+    padding: 60px;
+    color: var(--text2);
+    display: none;
+  }
+
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .card.efectivo::before { background: var(--efectivo); }
+  .card.transferencia::before { background: var(--transferencia); }
+  .card.tarjeta::before { background: var(--tarjeta); }
+  .card.partepago::before { background: var(--partepago); }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .card.efectivo .card-label { color: var(--efectivo); }
+  .card.transferencia .card-label { color: var(--transferencia); }
+  .card.tarjeta .card-label { color: var(--tarjeta); }
+  .card.partepago .card-label { color: var(--partepago); }
+
+  .card-amount {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .card-count {
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  /* TOTALES */
+  .totales-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .total-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .total-card.highlight {
+    background: rgba(108,99,255,0.08);
+    border-color: rgba(108,99,255,0.3);
+  }
+
+  .total-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 10px;
+  }
+
+  .total-amount {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 32px;
+    font-weight: 700;
+  }
+
+  .total-card.highlight .total-amount { color: var(--accent); }
+  .total-card.green .total-amount { color: var(--accent2); }
+  .total-card.red .total-amount { color: var(--danger); }
+
+  /* TABLAS */
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title span {
+    background: var(--surface2);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    background: var(--surface2);
+    padding: 12px 18px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  tbody td {
+    padding: 13px 18px;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .tag {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .tag.efectivo { background: rgba(0,212,170,0.12); color: var(--efectivo); }
+  .tag.transferencia { background: rgba(108,99,255,0.12); color: var(--transferencia); }
+  .tag.tarjeta { background: rgba(247,151,30,0.12); color: var(--tarjeta); }
+  .tag.partepago { background: rgba(255,95,109,0.12); color: var(--partepago); }
+
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--text3);
+    font-size: 13px;
+  }
+
+  /* DEPOSITO BOX */
+  .deposito-box {
+    background: linear-gradient(135deg, rgba(0,212,170,0.08), rgba(108,99,255,0.08));
+    border: 1px solid rgba(0,212,170,0.25);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .deposito-left h3 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 6px;
+  }
+
+  .deposito-left p {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .deposito-amount {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--text3);
+    font-size: 11px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  /* PRINT */
+  @media print {
+    body { background: white; color: black; }
+    .topbar, .date-selector, .btn-print, .btn-refresh, .btn-logout { display: none !important; }
+    .card, .total-card, .table-wrap, .deposito-box { 
+      border: 1px solid #ddd !important;
+      background: white !important;
+      box-shadow: none !important;
+    }
+    .card-amount, .total-amount, .deposito-amount { color: black !important; }
+    .card-label, .total-label, .section-title { color: #666 !important; }
+    tbody td { color: black !important; }
+    thead th { color: #666 !important; background: #f5f5f5 !important; }
+  }
+
+  @media (max-width: 768px) {
+    .cards-grid { grid-template-columns: 1fr 1fr; }
+    .totales-grid { grid-template-columns: 1fr; }
+    .main { padding: 16px; }
+    .topbar { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+    .deposito-box { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="brand">iPhone Land</div>
+      <h1>Cierre del Día</h1>
+      <div class="sub">Ingresa con tu cuenta de Odoo</div>
+    </div>
+
+    <div class="form-group">
+      <label>Sucursal</label>
+      <select id="sucursal">
+        <option value="IphoneLand AMBATO 1">Ambato (Sede Principal)</option>
+        <option value="IphoneLand LATACUNGA">Latacunga</option>
+        <option value="IphoneLand PUYO">Puyo</option>
+        <option value="IphoneLand PELILEO">Pelileo</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Usuario (email de Odoo)</label>
+      <input type="email" id="username" placeholder="tu@email.com" />
+    </div>
+
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="password" placeholder="••••••••" />
+    </div>
+
+    <button class="btn-primary" id="btn-login" onclick="login()">Ingresar</button>
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-brand">iPhone Land</div>
+        <div class="topbar-title">Cierre del Día</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="sucursal-badge" id="sucursal-badge"></div>
+      <div class="date-badge" id="date-badge"></div>
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimir</button>
+      <button class="btn-refresh" onclick="cargarReporte()">↻ Actualizar</button>
+      <button class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- Selector de fecha -->
+    <div class="date-selector">
+      <label>Fecha del reporte:</label>
+      <input type="date" id="fecha-reporte" />
+      <button class="btn-load" onclick="cargarReporte()">Cargar</button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <div>Cargando datos de Odoo...</div>
+    </div>
+
+    <!-- Contenido -->
+    <div id="contenido" style="display:none">
+
+      <!-- Cards por método -->
+      <div class="cards-grid">
+        <div class="card efectivo">
+          <div class="card-label">💵 Efectivo</div>
+          <div class="card-amount mono" id="card-efectivo">$0.00</div>
+          <div class="card-count" id="count-efectivo">0 pagos</div>
+        </div>
+        <div class="card transferencia">
+          <div class="card-label">🏦 Transferencia</div>
+          <div class="card-amount mono" id="card-transferencia">$0.00</div>
+          <div class="card-count" id="count-transferencia">0 pagos</div>
+        </div>
+        <div class="card tarjeta">
+          <div class="card-label">💳 Tarjeta</div>
+          <div class="card-amount mono" id="card-tarjeta">$0.00</div>
+          <div class="card-count" id="count-tarjeta">0 pagos</div>
+        </div>
+        <div class="card partepago">
+          <div class="card-label">📱 Parte de Pago</div>
+          <div class="card-amount mono" id="card-partepago">$0.00</div>
+          <div class="card-count" id="count-partepago">0 equipos</div>
+        </div>
+      </div>
+
+      <!-- Totales -->
+      <div class="totales-grid">
+        <div class="total-card highlight">
+          <div class="total-label">Total Facturado</div>
+          <div class="total-amount" id="total-facturado">$0.00</div>
+        </div>
+        <div class="total-card green">
+          <div class="total-label">💵 Efectivo en Caja</div>
+          <div class="total-amount" id="total-dinero">$0.00</div>
+        </div>
+        <div class="total-card red">
+          <div class="total-label">Gastos del Día</div>
+          <div class="total-amount" id="total-gastos">$0.00</div>
+        </div>
+      </div>
+
+      <!-- Caja para depósito -->
+      <div class="deposito-box">
+        <div class="deposito-left">
+          <h3>💰 Total para Depósito</h3>
+          <p>Efectivo cobrado menos gastos pagados en efectivo.<br>Transferencias y tarjetas ya están en el banco.</p>
+        </div>
+        <div class="deposito-amount" id="total-deposito">$0.00</div>
+      </div>
+
+      <!-- Tabla pagos -->
+      <div class="section-title">Pagos del día <span id="badge-pagos">0</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Cliente</th>
+              <th>Factura</th>
+              <th>Método</th>
+              <th style="text-align:right">Monto</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-pagos">
+            <tr><td colspan="5" class="empty-state">Sin pagos registrados</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tabla egresos (parte de pago + gastos juntos) -->
+      <div class="section-title">Egresos del día <span id="badge-gastos">0</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Proveedor</th>
+              <th>Concepto</th>
+              <th>Tipo</th>
+              <th style="text-align:right">Valor</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-gastos">
+            <tr><td colspan="4" class="empty-state">Sin egresos registrados hoy</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- fin contenido -->
+  </div>
+
+  <div class="footer">
+    iPhone Land · Reporte generado desde Odoo · <span id="footer-time"></span>
+  </div>
+</div>
+
+<script>
+const ODOO_URL = 'https://iphoneland.odoo.com';
+let sessionUid = null;
+let sessionDb = null;
+
+// Diarios iPhone Land — nombres exactos de Odoo
+const DIARIOS_EFECTIVO = ['efectivo iphoneland'];
+const DIARIOS_TRANSFERENCIA = ['banco pichincha ahorros', 'banco pichincha corriente', 'banco pacífico', 'banco pacifico', 'banco guayaquil', 'cacpec pastaza', 'banco produbanco'];
+const DIARIOS_TARJETA = ['banco']; // diario "Banco" = cobros con tarjeta
+const DIARIOS_PARTEPAGO = ['compras', 'liquidaciones de compra'];
+
+function clasificarDiario(nombre) {
+  const n = (nombre || '').toLowerCase();
+  if (DIARIOS_EFECTIVO.some(k => n.includes(k))) return 'efectivo';
+  if (DIARIOS_TRANSFERENCIA.some(k => n.includes(k))) return 'transferencia';
+  if (DIARIOS_TARJETA.some(k => n.includes(k))) return 'tarjeta';
+  if (DIARIOS_PARTEPAGO.some(k => n.includes(k))) return 'partepago';
+  return 'otro';
+}
+
+function fmt(n) {
+  return '$' + parseFloat(n || 0).toLocaleString('es-EC', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+function hoy() {
+  return new Date().toISOString().split('T')[0];
+}
+
+async function rpc(model, method, args, kwargs) {
+  const res = await fetch(`${ODOO_URL}/web/dataset/call_kw`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    credentials: 'include',
+    body: JSON.stringify({
+      jsonrpc: '2.0', method: 'call', id: 1,
+      params: {
+        model, method,
+        args: args || [],
+        kwargs: {
+          context: {lang: 'es_EC', tz: 'America/Guayaquil'},
+          ...(kwargs || {})
+        }
+      }
+    })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.data?.message || 'Error Odoo');
+  return data.result;
+}
+
+async function login() {
+  const btn = document.getElementById('btn-login');
+  const err = document.getElementById('error-msg');
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value;
+
+  if (!user || !pass) { mostrarError('Completa usuario y contraseña'); return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Conectando...';
+  err.style.display = 'none';
+
+  try {
+    const res = await fetch(`${ODOO_URL}/web/session/authenticate`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      credentials: 'include',
+      body: JSON.stringify({
+        jsonrpc: '2.0', method: 'call', id: 1,
+        params: { db: 'iphoneland', login: user, password: pass }
+      })
+    });
+    const data = await res.json();
+
+    if (data.result && data.result.uid) {
+      sessionUid = data.result.uid;
+      sessionDb = data.result.db;
+
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+
+      const sucursal = document.getElementById('sucursal').value;
+      document.getElementById('sucursal-badge').textContent = sucursal;
+
+      const fechaInput = document.getElementById('fecha-reporte');
+      fechaInput.value = hoy();
+
+      actualizarFechaBadge();
+      cargarReporte();
+    } else {
+      mostrarError('Usuario o contraseña incorrectos');
+    }
+  } catch(e) {
+    mostrarError('No se pudo conectar con Odoo. Verifica tu conexión.');
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Ingresar';
+}
+
+function mostrarError(msg) {
+  const err = document.getElementById('error-msg');
+  err.textContent = msg;
+  err.style.display = 'block';
+}
+
+function actualizarFechaBadge() {
+  const f = document.getElementById('fecha-reporte').value;
+  if (f) {
+    const d = new Date(f + 'T12:00:00');
+    document.getElementById('date-badge').textContent =
+      d.toLocaleDateString('es-EC', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const fi = document.getElementById('fecha-reporte');
+  if (fi) fi.addEventListener('change', actualizarFechaBadge);
+  // Enter en login
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') login();
+  });
+});
+
+async function cargarReporte() {
+  const fecha = document.getElementById('fecha-reporte').value || hoy();
+  actualizarFechaBadge();
+
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('contenido').style.display = 'none';
+
+  try {
+    const fechaDesde = fecha + ' 00:00:00';
+    const fechaHasta = fecha + ' 23:59:59';
+
+    // 1. Pagos de clientes del día
+    const pagos = await rpc('account.payment', 'search_read',
+      [[
+        ['payment_type', '=', 'inbound'],
+        ['state', 'in', ['posted']],
+        ['date', '>=', fechaDesde],
+        ['date', '<=', fechaHasta]
+      ]],
+      { fields: ['name','partner_id','amount','journal_id','date','ref'], limit: 200 }
+    );
+
+    // 2. Facturas de proveedor del día (parte de pago + gastos)
+    const factProv = await rpc('account.move', 'search_read',
+      [[
+        ['move_type', '=', 'in_invoice'],
+        ['state', '=', 'posted'],
+        ['invoice_date', '>=', fecha],
+        ['invoice_date', '<=', fecha]
+      ]],
+      { fields: ['name','partner_id','amount_total','journal_id','invoice_line_ids','ref'], limit: 200 }
+    );
+
+    // 3. Facturas de venta del día
+    const factVenta = await rpc('account.move', 'search_read',
+      [[
+        ['move_type', '=', 'out_invoice'],
+        ['state', '=', 'posted'],
+        ['invoice_date', '>=', fecha],
+        ['invoice_date', '<=', fecha]
+      ]],
+      { fields: ['name','partner_id','amount_total'], limit: 200 }
+    );
+
+    renderReporte(pagos, factProv, factVenta, fecha);
+
+  } catch(e) {
+    alert('Error al cargar datos: ' + e.message);
+  }
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('contenido').style.display = 'block';
+  document.getElementById('footer-time').textContent = 'Actualizado: ' + new Date().toLocaleTimeString('es-EC');
+}
+
+function renderReporte(pagos, factProv, factVenta, fecha) {
+  // Clasificar pagos
+  let totales = { efectivo: 0, transferencia: 0, tarjeta: 0, partepago: 0 };
+  let counts = { efectivo: 0, transferencia: 0, tarjeta: 0, partepago: 0 };
+  let gastos_efectivo = 0;
+
+  // Render tabla pagos
+  const tbPagos = document.getElementById('tabla-pagos');
+  if (pagos.length === 0) {
+    tbPagos.innerHTML = '<tr><td colspan="5" class="empty-state">Sin pagos registrados hoy</td></tr>';
+  } else {
+    tbPagos.innerHTML = pagos.map(p => {
+      const tipo = clasificarDiario(p.journal_id ? p.journal_id[1] : '');
+      if (totales[tipo] !== undefined) {
+        totales[tipo] += p.amount;
+        counts[tipo]++;
+      }
+      const hora = p.date ? p.date.split(' ')[1]?.substring(0,5) || '--:--' : '--:--';
+      const tagClass = tipo === 'otro' ? 'transferencia' : tipo;
+      return `<tr>
+        <td class="mono">${hora}</td>
+        <td>${p.partner_id ? p.partner_id[1] : 'Sin cliente'}</td>
+        <td class="mono" style="color:var(--text2)">${p.ref || p.name || '-'}</td>
+        <td><span class="tag ${tagClass}">${p.journal_id ? p.journal_id[1] : '-'}</span></td>
+        <td class="mono" style="text-align:right;color:var(--accent2)">${fmt(p.amount)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Todas las facturas de proveedor son egresos (parte de pago + gastos)
+  const todosEgresos = factProv;
+  const totalPartePago = factProv
+    .filter(f => clasificarDiario(f.journal_id ? f.journal_id[1] : '') === 'partepago')
+    .reduce((s, f) => s + f.amount_total, 0);
+  const totalGastos = todosEgresos.reduce((s, f) => s + f.amount_total, 0);
+  gastos_efectivo = factProv
+    .filter(f => clasificarDiario(f.journal_id ? f.journal_id[1] : '') !== 'partepago')
+    .reduce((s, f) => s + f.amount_total, 0);
+
+  // Render tabla egresos unificada
+  const tbGastos = document.getElementById('tabla-gastos');
+  if (todosEgresos.length === 0) {
+    tbGastos.innerHTML = '<tr><td colspan="4" class="empty-state">Sin egresos registrados hoy</td></tr>';
+  } else {
+    tbGastos.innerHTML = todosEgresos.map(f => {
+      const tipo = clasificarDiario(f.journal_id ? f.journal_id[1] : '');
+      const esPartePago = tipo === 'partepago';
+      return `<tr>
+        <td>${f.partner_id ? f.partner_id[1] : 'Varios'}</td>
+        <td>${f.ref || f.name || '-'}</td>
+        <td><span class="tag ${esPartePago ? 'partepago' : 'efectivo'}">${esPartePago ? '📱 Parte de pago' : '💸 Gasto'}</span></td>
+        <td class="mono" style="text-align:right;color:var(--danger)">${fmt(f.amount_total)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Card parte de pago
+  document.getElementById('card-partepago').textContent = fmt(totalPartePago);
+  document.getElementById('count-partepago').textContent = factProv.filter(f => clasificarDiario(f.journal_id ? f.journal_id[1] : '') === 'partepago').length + ' equipos';
+
+  document.getElementById('card-efectivo').textContent = fmt(totales.efectivo);
+  document.getElementById('card-transferencia').textContent = fmt(totales.transferencia);
+  document.getElementById('card-tarjeta').textContent = fmt(totales.tarjeta);
+  document.getElementById('count-efectivo').textContent = counts.efectivo + ' pagos';
+  document.getElementById('count-transferencia').textContent = counts.transferencia + ' pagos';
+  document.getElementById('count-tarjeta').textContent = counts.tarjeta + ' pagos';
+
+  // Totales
+  const totalFacturado = factVenta.reduce((s, f) => s + f.amount_total, 0);
+  const totalDineroReal = totales.efectivo + totales.transferencia + totales.tarjeta;
+  // Depósito = solo efectivo físico - gastos pagados en efectivo
+  const totalDeposito = Math.max(0, totales.efectivo - gastos_efectivo);
+
+  document.getElementById('total-facturado').textContent = fmt(totalFacturado);
+  document.getElementById('total-dinero').textContent = fmt(totales.efectivo);
+  document.getElementById('total-gastos').textContent = fmt(totalGastos);
+  document.getElementById('total-deposito').textContent = fmt(totalDeposito);
+
+  // Badges
+  document.getElementById('badge-pagos').textContent = pagos.length;
+  document.getElementById('badge-gastos').textContent = todosEgresos.length;
+}
+
+function logout() {
+  fetch(`${ODOO_URL}/web/session/destroy`, {
+    method: 'POST', credentials: 'include',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({jsonrpc:'2.0',method:'call',params:{}})
+  });
+  sessionUid = null;
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('password').value = '';
+}
+</script>
+</body>
+</html>
