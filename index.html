@@ -577,11 +577,6 @@
       <input type="email" id="username" placeholder="tu@email.com" />
     </div>
 
-    <div class="form-group">
-      <label>Contraseña</label>
-      <input type="password" id="password" placeholder="••••••••" />
-    </div>
-
     <button class="btn-primary" id="btn-login" onclick="login()">Ingresar</button>
     <div class="error-msg" id="error-msg"></div>
   </div>
@@ -718,8 +713,8 @@
 
 <script>
 const ODOO_URL = 'https://iphoneland.odoo.com';
-let sessionUid = null;
-let sessionDb = null;
+const API_KEY = '55b7d9ddd450811146e6dfe190471a1e8c167add';
+let sessionUser = null;
 
 // Diarios iPhone Land — nombres exactos de Odoo
 const DIARIOS_EFECTIVO = ['efectivo iphoneland'];
@@ -747,8 +742,10 @@ function hoy() {
 async function rpc(model, method, args, kwargs) {
   const res = await fetch(`${ODOO_URL}/web/dataset/call_kw`, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + btoa(sessionUser + ':' + API_KEY)
+    },
     body: JSON.stringify({
       jsonrpc: '2.0', method: 'call', id: 1,
       params: {
@@ -770,46 +767,46 @@ async function login() {
   const btn = document.getElementById('btn-login');
   const err = document.getElementById('error-msg');
   const user = document.getElementById('username').value.trim();
-  const pass = document.getElementById('password').value;
 
-  if (!user || !pass) { mostrarError('Completa usuario y contraseña'); return; }
+  if (!user) { mostrarError('Ingresa tu usuario de Odoo'); return; }
 
   btn.disabled = true;
   btn.textContent = 'Conectando...';
   err.style.display = 'none';
 
   try {
-    const res = await fetch(`${ODOO_URL}/web/session/authenticate`, {
+    sessionUser = user;
+    const res = await fetch(`${ODOO_URL}/web/dataset/call_kw`, {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Basic ' + btoa(user + ':' + API_KEY)
+      },
       body: JSON.stringify({
         jsonrpc: '2.0', method: 'call', id: 1,
-        params: { db: 'iphoneland', login: user, password: pass }
+        params: {
+          model: 'res.users', method: 'search_read',
+          args: [[['login', '=', user]]],
+          kwargs: { fields: ['name'], limit: 1 }
+        }
       })
     });
     const data = await res.json();
 
-    if (data.result && data.result.uid) {
-      sessionUid = data.result.uid;
-      sessionDb = data.result.db;
-
+    if (data.result && data.result.length > 0) {
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('dashboard').style.display = 'block';
-
       const sucursal = document.getElementById('sucursal').value;
       document.getElementById('sucursal-badge').textContent = sucursal;
-
       const fechaInput = document.getElementById('fecha-reporte');
       fechaInput.value = hoy();
-
       actualizarFechaBadge();
       cargarReporte();
     } else {
-      mostrarError('Usuario o contraseña incorrectos');
+      mostrarError('Usuario no encontrado. Verifica tu email de Odoo.');
     }
   } catch(e) {
-    mostrarError('No se pudo conectar con Odoo. Verifica tu conexión.');
+    mostrarError('No se pudo conectar con Odoo: ' + e.message);
   }
 
   btn.disabled = false;
@@ -979,15 +976,9 @@ function renderReporte(pagos, factProv, factVenta, fecha) {
 }
 
 function logout() {
-  fetch(`${ODOO_URL}/web/session/destroy`, {
-    method: 'POST', credentials: 'include',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({jsonrpc:'2.0',method:'call',params:{}})
-  });
-  sessionUid = null;
+  sessionUser = null;
   document.getElementById('dashboard').style.display = 'none';
   document.getElementById('login-screen').style.display = 'flex';
-  document.getElementById('password').value = '';
 }
 </script>
 </body>
